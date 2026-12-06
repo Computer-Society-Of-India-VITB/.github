@@ -1,0 +1,57 @@
+name: Reusable PR Quality Gate
+
+on:
+  workflow_call:
+  pull_request:
+    branches: [main, master, develop]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  asset-checks:
+    name: Asset & Size Guard
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Check for oversized files (>5 MB warn, >20 MB block)
+        shell: bash
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            CHANGED=$(git diff --name-only origin/${{ github.base_ref }}...HEAD 2>/dev/null || echo "")
+          else
+            CHANGED=$(git diff --name-only HEAD~1 2>/dev/null || echo "")
+          fi
+          while IFS= read -r file; do
+            [ -z "$file" ] && continue
+            [ -f "$file" ] || continue
+            SIZE=$(wc -c < "$file")
+            if [ "$SIZE" -gt 20971520 ]; then
+              echo "::error::File too large (>20 MB): $file — use Git LFS or external storage"
+              exit 1
+            elif [ "$SIZE" -gt 5242880 ]; then
+              echo "::warning::Large file (>5 MB): $file — consider Git LFS"
+            fi
+          done <<< "$CHANGED"
+
+  pr-hygiene:
+    name: PR Hygiene Check
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check PR description & size
+        env:
+          BODY: ${{ github.event.pull_request.body }}
+          ADDITIONS: ${{ github.event.pull_request.additions }}
+          DELETIONS: ${{ github.event.pull_request.deletions }}
+        run: |
+          if [ -z "$BODY" ] || [ ${#BODY} -lt 20 ]; then
+            echo "::warning::PR has no or very short description. Add context for reviewers."
+          fi
+          TOTAL=$((ADDITIONS + DELETIONS))
+          if [ "$TOTAL" -gt 500 ]; then
+            echo "::warning::Large PR ($TOTAL changed lines). Consider splitting into smaller PRs."
+          fi

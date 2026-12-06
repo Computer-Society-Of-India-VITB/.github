@@ -1,0 +1,39 @@
+name: Reusable Merge Gate
+
+on:
+  workflow_call:
+  pull_request:
+    branches: [main, master]
+
+permissions:
+  pull-requests: write
+  statuses: write
+
+jobs:
+  merge-gate:
+    name: Merge Gate
+    runs-on: ubuntu-latest
+    steps:
+      - name: Confirm PR is not a draft
+        run: |
+          if [ "${{ github.event.pull_request.draft }}" = "true" ]; then
+            echo "::error::This PR is still a draft. Mark it as Ready for Review before merging."
+            exit 1
+          fi
+
+      - name: Check reviews
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const { data: reviews } = await github.rest.pulls.listReviews({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              pull_number: context.payload.pull_request.number,
+            });
+            const changes = reviews.filter(r => r.state === 'CHANGES_REQUESTED').length;
+            const approved = reviews.filter(r => r.state === 'APPROVED').length;
+            if (changes > 0) {
+              core.setFailed(`${changes} reviewer(s) requested changes.`);
+            } else if (approved === 0) {
+              core.warning('No approvals yet. At least 1 approval recommended.');
+            }

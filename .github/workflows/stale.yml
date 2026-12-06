@@ -1,0 +1,28 @@
+name: Reusable Stale PR & Issue Manager
+
+on:
+  workflow_call:
+  schedule:
+    - cron: "0 9 * * 1"
+  workflow_dispatch:
+
+permissions:
+  pull-requests: write
+  issues: write
+
+jobs:
+  stale:
+    name: Mark & Close Stale PRs/Issues
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/stale@v9
+        with:
+          repo-token: ${{ secrets.GITHUB_TOKEN }}
+          days-before-pr-stale: 14
+          days-before-pr-close: 7
+          days-before-issue-stale: 30
+          days-before-issue-close: 14
+          exempt-pr-labels: "keep-open,wip,pinned,security,blocked"
+          exempt-issue-labels: "keep-open,pinned,roadmap,enhancement"
+          exempt-draft-pr: true
+          remove-stale-when-updated: true
