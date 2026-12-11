@@ -67,6 +67,10 @@ CSI VIT Bhopal is a student-led technology community at VIT Bhopal University, e
 | Content & Media | Mehul Gupta | Editorial, social, storytelling | [![LinkedIn](https://img.shields.io/badge/-LinkedIn-0A66C2?style=flat-square&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/mehul-gupta-msg1816/) [![Instagram](https://img.shields.io/badge/-Instagram-C13584?style=flat-square&logo=instagram&logoColor=white)](https://www.instagram.com/shotbymehul/) |
 | PR & Outreach | Kaavya Sharma | Partnerships, community, relations | |
 
+## Featured Open-Source Projects
+
+- **[CSI-StudioFlow](https://github.com/Computer-Society-Of-India-VITB/CSI-StudioFlow)** — Open-source Design & Media Workflow Platform (React, TypeScript, Hono, Cloudflare Workers, Supabase, Drizzle ORM).
+
 ## Get Involved
 
 We welcome contributions from students and the wider community.
